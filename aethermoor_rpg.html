@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aethermoor RPG</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root {
+  --font-display: 'Cinzel', serif;
+  --font-body: 'Crimson Pro', serif;
+  --bg-dark: #0a0a0f;
+  --bg-panel: #111118;
+  --bg-card: #1a1a25;
+  --bg-card-hover: #22223a;
+  --color-primary: #c9a227;
+  --color-primary-dim: rgba(201,162,39,0.15);
+  --color-hp: #e05252;
+  --color-mp: #5286e0;
+  --color-xp: #c9a227;
+  --color-gold: #e8c547;
+  --color-text: #d4c9b0;
+  --color-text-muted: #7a7060;
+  --color-text-bright: #ede4cc;
+  --border: 1px solid #2a2830;
+  --border-gold: 1px solid rgba(201,162,39,0.35);
+  --radius: 6px;
+  --glow-gold: 0 0 12px rgba(201,162,39,0.3);
+  --glow-red: 0 0 12px rgba(224,82,82,0.4);
+  --glow-blue: 0 0 12px rgba(82,134,224,0.4);
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg-dark);
+  background-image: 
+    radial-gradient(ellipse at 20% 20%, rgba(201,162,39,0.03) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 80%, rgba(82,82,200,0.04) 0%, transparent 60%);
+  color: var(--color-text);
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px;
+  min-height: 100vh;
+}
+
+#game-title {
+  font-family: var(--font-display);
+  font-size: clamp(22px,4vw,36px);
+  letter-spacing: 6px;
+  color: var(--color-primary);
+  text-shadow: 0 0 20px rgba(201,162,39,0.5), 0 2px 4px rgba(0,0,0,0.8);
+  text-align: center;
+  padding: 18px 0 6px;
+  width: 100%;
+  max-width: 960px;
+}
+#game-subtitle {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 13px;
+  color: var(--color-text-muted);
+  text-align: center;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+#root {
+  width: 100%;
+  max-width: 960px;
+  background: var(--bg-panel);
+  border-radius: 8px;
+  border: var(--border-gold);
+  overflow: hidden;
+  box-shadow: 0 0 40px rgba(0,0,0,0.8), inset 0 1px 0 rgba(201,162,39,0.1);
+  position: relative;
+}
+#root::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--color-primary), transparent);
+}
+
+/* HUD */
+.hud {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  padding: 16px 20px;
+  background: #0d0d14;
+  border-bottom: var(--border);
+}
+.stat-label {
+  font-family: var(--font-display);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--color-text-muted);
+  margin-bottom: 4px;
+}
+.stat-val {
+  font-weight: 600;
+  font-size: 15px;
+  margin-bottom: 5px;
+  font-family: var(--font-display);
+}
+.bar-wrap {
+  width: 100%;
+  height: 6px;
+  background: #1a1a22;
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid #222230;
+}
+.bar { height: 100%; transition: width 0.4s ease; border-radius: 3px; }
+.bar-hp { background: linear-gradient(90deg, #c0392b, #e05252); box-shadow: var(--glow-red); }
+.bar-mp { background: linear-gradient(90deg, #2756a8, #5286e0); box-shadow: var(--glow-blue); }
+.bar-xp { background: linear-gradient(90deg, #a07820, #c9a227); }
+.bar-enemy-hp { background: linear-gradient(90deg, #c0392b, #ff6b6b); }
+
+/* Tabs */
+.tab-row {
+  display: flex;
+  background: #0d0d14;
+  padding: 0 8px;
+  gap: 2px;
+  border-bottom: var(--border);
+  flex-wrap: wrap;
+}
+.tab {
+  background: transparent;
+  border: none;
+  color: var(--color-text-muted);
+  padding: 11px 16px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  transition: 0.2s;
+}
+.tab:hover { color: var(--color-text); }
+.tab.active {
+  color: var(--color-primary);
+  border-bottom-color: var(--color-primary);
+  text-shadow: 0 0 8px rgba(201,162,39,0.5);
+}
+
+/* Panels */
+.panel { padding: 18px 20px; }
+.panel-title {
+  font-family: var(--font-display);
+  font-size: 12px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+  color: var(--color-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.panel-title::before {
+  content: '';
+  display: inline-block;
+  width: 3px;
+  height: 14px;
+  background: var(--color-primary);
+  box-shadow: var(--glow-gold);
+}
+
+/* Grids */
+.shop-grid, .inv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  gap: 10px;
+}
+.skill-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+/* Cards */
+.shop-item, .inv-item, .skill-card {
+  background: var(--bg-card);
+  border: var(--border);
+  border-radius: var(--radius);
+  padding: 13px;
+  transition: transform 0.15s, border-color 0.2s, background 0.2s;
+  cursor: pointer;
+}
+.shop-item:hover { border-color: rgba(201,162,39,0.5); transform: translateY(-2px); background: var(--bg-card-hover); }
+.inv-item { cursor: default; }
+.skill-card { cursor: default; }
+
+.item-name {
+  font-family: var(--font-display);
+  font-size: 12px;
+  color: var(--color-text-bright);
+  margin-bottom: 4px;
+}
+.item-desc { font-size: 13px; color: var(--color-text-muted); margin-bottom: 6px; line-height: 1.4; }
+.item-cost { font-family: var(--font-display); font-size: 13px; color: var(--color-gold); }
+
+/* Zone buttons */
+.zone-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.zone-btn {
+  background: var(--bg-card);
+  border: var(--border);
+  border-radius: var(--radius);
+  padding: 10px;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.2s;
+  width: 100%;
+}
+.zone-btn:not(:disabled):hover { border-color: rgba(201,162,39,0.4); background: var(--bg-card-hover); }
+.zone-btn.active { border-color: var(--color-primary); background: var(--color-primary-dim); }
+.zone-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.zone-name { font-family: var(--font-display); font-size: 11px; letter-spacing: 1px; color: var(--color-text-bright); margin-bottom: 3px; }
+.zone-desc { font-size: 12px; color: var(--color-text-muted); line-height: 1.3; }
+.zone-req { font-size: 11px; color: var(--color-hp); margin-top: 3px; font-style: italic; }
+
+/* Enemy card */
+.enemy-card {
+  background: linear-gradient(145deg, #1a1a25, #141420);
+  padding: 18px;
+  border-radius: var(--radius);
+  border: var(--border);
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.enemy-card::after {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 120px; height: 100%;
+  background: radial-gradient(ellipse at right, rgba(224,82,82,0.05), transparent 70%);
+}
+.enemy-icon {
+  width: 60px; height: 60px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px;
+  border: 1px solid #333;
+  flex-shrink: 0;
+  background: #111120;
+}
+.enemy-name {
+  font-family: var(--font-display);
+  font-size: 14px;
+  color: var(--color-text-bright);
+  margin-bottom: 4px;
+}
+.enemy-stats { font-size: 13px; color: var(--color-text-muted); margin-bottom: 6px; }
+
+/* Buttons */
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+button {
+  padding: 9px 16px;
+  border-radius: var(--radius);
+  border: var(--border);
+  background: var(--bg-card);
+  color: var(--color-text);
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 1px;
+  transition: 0.2s;
+}
+button:hover:not(:disabled) { background: var(--bg-card-hover); border-color: rgba(201,162,39,0.4); color: var(--color-text-bright); }
+button:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-danger { background: #2a0f0f; border-color: #5a1f1f; color: #e05252; }
+.btn-danger:hover:not(:disabled) { background: #3a1010; border-color: var(--color-hp); box-shadow: var(--glow-red); }
+.btn-success { background: #0f2a15; border-color: #1f5a2a; color: #52c87a; }
+.btn-success:hover:not(:disabled) { background: #10381a; border-color: #52c87a; }
+.btn-gold { background: var(--color-primary-dim); border-color: rgba(201,162,39,0.5); color: var(--color-primary); }
+.btn-gold:hover:not(:disabled) { background: rgba(201,162,39,0.2); box-shadow: var(--glow-gold); }
+.btn-sm { padding: 6px 12px; font-size: 10px; }
+
+/* Tags */
+.tag {
+  font-family: var(--font-display);
+  font-size: 8px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  margin-left: 6px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  vertical-align: middle;
+}
+.tag-common { background: #2a2a35; color: #8a8a9a; }
+.tag-uncommon { background: #1a2a1a; color: #52c87a; }
+.tag-rare { background: #1a1a3a; color: #5286e0; }
+.tag-elite { background: #2a1a3a; color: #a064d0; }
+.tag-boss { background: #3a0f0f; color: #e05252; box-shadow: 0 0 6px rgba(224,82,82,0.4); }
+.tag-legendary { background: #2a1e0a; color: var(--color-gold); box-shadow: 0 0 6px rgba(201,162,39,0.4); }
+
+/* Log */
+.log {
+  background: #070710;
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  height: 150px;
+  overflow-y: auto;
+  border: var(--border);
+}
+.log::-webkit-scrollbar { width: 4px; }
+.log::-webkit-scrollbar-track { background: transparent; }
+.log::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+.log-line {
+  font-family: var(--font-body);
+  font-size: 13px;
+  margin-bottom: 3px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid #0e0e18;
+  color: #8a8070;
+}
+.log-hit { color: #e05252; }
+.log-heal { color: #52c87a; }
+.log-xp { color: var(--color-gold); }
+.log-boss { color: #c084fc; font-weight: bold; font-style: italic; }
+.log-item { color: #5286e0; }
+.log-gold { color: var(--color-gold); }
+.log-lvl { color: var(--color-primary); font-family: var(--font-display); font-size: 12px; letter-spacing: 1px; }
+
+/* Status bar */
+.status-bar {
+  background: rgba(224,82,82,0.08);
+  color: var(--color-hp);
+  font-size: 13px;
+  padding: 7px 20px;
+  border-bottom: var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Equipped row */
+.equip-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--color-text-muted);
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  border: var(--border);
+}
+.equip-slot { display: flex; flex-direction: column; gap: 2px; }
+.equip-slot-label { font-size: 9px; font-family: var(--font-display); letter-spacing: 1.5px; text-transform: uppercase; color: var(--color-text-muted); }
+.equip-slot-val { font-size: 13px; color: var(--color-text-bright); }
+
+/* Victory / Dead */
+.screen-overlay {
+  padding: 60px 30px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.screen-overlay h2 {
+  font-family: var(--font-display);
+  font-size: 28px;
+  letter-spacing: 4px;
+}
+.screen-overlay.victory h2 { color: var(--color-primary); text-shadow: var(--glow-gold); }
+.screen-overlay.dead h2 { color: var(--color-hp); text-shadow: var(--glow-red); }
+.screen-overlay p { font-size: 15px; color: var(--color-text-muted); max-width: 500px; line-height: 1.7; }
+
+/* Skill card internals */
+.skill-name { font-family: var(--font-display); font-size: 12px; color: var(--color-text-bright); margin-bottom: 3px; }
+.skill-desc { font-size: 13px; color: var(--color-text-muted); margin-bottom: 5px; line-height: 1.4; }
+.skill-cost { font-size: 12px; color: var(--color-mp); font-family: var(--font-display); }
+
+/* Divider */
+.divider { border: none; border-top: var(--border); margin: 14px 0; }
+
+/* Quests */
+.quest-card {
+  background: var(--bg-card);
+  border: var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin-bottom: 8px;
+}
+.quest-name { font-family: var(--font-display); font-size: 12px; color: var(--color-text-bright); margin-bottom: 3px; }
+.quest-desc { font-size: 13px; color: var(--color-text-muted); }
+.quest-progress { font-size: 12px; color: var(--color-primary); margin-top: 4px; }
+
+.sr-only { position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0); }
+
+/* Achievements */
+.achievement {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(201,162,39,0.1);
+  border: 1px solid rgba(201,162,39,0.3);
+  border-radius: 4px;
+  padding: 4px 10px;
+  font-size: 12px;
+  color: var(--color-gold);
+  margin: 3px;
+}
+
+/* Crafting */
+.craft-card {
+  background: var(--bg-card);
+  border: var(--border);
+  border-radius: var(--radius);
+  padding: 13px;
+}
+.craft-name { font-family: var(--font-display); font-size: 12px; color: var(--color-text-bright); margin-bottom: 3px; }
+.craft-req { font-size: 12px; color: var(--color-text-muted); margin-bottom: 6px; }
+
+@keyframes levelUp {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); box-shadow: 0 0 30px rgba(201,162,39,0.5); }
+  100% { transform: scale(1); }
+}
+.lvl-anim { animation: levelUp 0.6s ease; }
+</style>
+</head>
+<body>
+
+<div id="game-title">AETHERMOOR</div>
+<div id="game-subtitle">Chronicles of the Void</div>
+<div id="root"></div>
+
+<script>
+const R = document.getElementById('root');
+
+// ── ZONES ──────────────────────────────────────────────────────────────────
+const ZONES = [
+  {id:'forest',   name:'Whispering Forest',   icon:'🌲', desc:'Mossy paths, faint growls',         minLv:1,  color:'#1a2a1a'},
+  {id:'ruins',    name:'Ancient Ruins',        icon:'🏛', desc:'Crumbling stone, spectral echoes',  minLv:2,  color:'#1e1e2a'},
+  {id:'crypt',    name:'Sunken Crypt',         icon:'⚰', desc:'Echoing halls, cold dread',          minLv:3,  color:'#1a1a2e'},
+  {id:'swamp',    name:'Plaguefen Swamp',      icon:'🌿', desc:'Toxic miasma, twisted roots',       minLv:4,  color:'#1a2a14'},
+  {id:'volcano',  name:'Ashfall Volcano',      icon:'🌋', desc:'Scorched earth, ember motes',       minLv:6,  color:'#2a1410'},
+  {id:'glacier',  name:'Frostpeak Glacier',    icon:'❄', desc:'Howling winds, frozen halls',        minLv:7,  color:'#141e2e'},
+  {id:'abyss',    name:'Sunken Abyss',         icon:'🌊', desc:'Dark waters, crushing depths',      minLv:9,  color:'#0e1a2a'},
+  {id:'shadowrealm',name:'Shadow Realm',       icon:'🌑', desc:'Twisted dimension, endless dark',   minLv:11, color:'#1a0e2a'},
+  {id:'celestial',name:'Celestial Spire',      icon:'✨', desc:'Angelic ruins, blinding light',     minLv:13, color:'#2a2010'},
+  {id:'void',     name:'The Void Rift',        icon:'🌀', desc:'Boss lair — enter with caution',    minLv:15, color:'#200e2a', boss:true},
+];
+
+// ── ENEMIES ────────────────────────────────────────────────────────────────
+const ENEMY_TYPES = {
+  forest:[
+    {id:'goblin',    name:'Goblin Scout',     icon:'👺',hp:18, maxHp:18, atk:[3,7],  def:1, xp:12,  gold:[2,5],   loot:['smallHpPotion','wolfPelt'],          rarity:'common'},
+    {id:'wolf',      name:'Feral Wolf',       icon:'🐺',hp:25, maxHp:25, atk:[5,9],  def:2, xp:18,  gold:[3,6],   loot:['wolfPelt','bandageKit'],              rarity:'common'},
+    {id:'treant',    name:'Gnarled Treant',   icon:'🌳',hp:35, maxHp:35, atk:[6,10], def:4, xp:28,  gold:[4,8],   loot:['barkShield','smallHpPotion'],         rarity:'uncommon'},
+    {id:'bandit',    name:'Forest Bandit',    icon:'🗡',hp:30, maxHp:30, atk:[7,12], def:3, xp:32,  gold:[6,12],  loot:['ironDagger','bandageKit'],            rarity:'rare'},
+    {id:'huntress',  name:'Elven Huntress',   icon:'🏹',hp:28, maxHp:28, atk:[9,14], def:2, xp:40,  gold:[8,14],  loot:['silverBow','mpPotion'],               rarity:'elite'},
+  ],
+  ruins:[
+    {id:'cultist',   name:'Cult Acolyte',     icon:'🧎',hp:28, maxHp:28, atk:[7,11], def:2, xp:22,  gold:[4,8],   loot:['runeShard','mpPotion'],               rarity:'common'},
+    {id:'golem_sm',  name:'Stone Golem',      icon:'🗿',hp:40, maxHp:40, atk:[8,13], def:6, xp:35,  gold:[6,10],  loot:['runeShard','stoneFist'],              rarity:'uncommon'},
+    {id:'shade',     name:'Ruin Shade',       icon:'🌑',hp:32, maxHp:32, atk:[10,15],def:3, xp:42,  gold:[7,12],  loot:['shadowEssence','ghostEssence'],       rarity:'rare'},
+    {id:'ruinKnight',name:'Ruined Knight',    icon:'⚔',hp:50, maxHp:50, atk:[12,18],def:8, xp:60,  gold:[10,18], loot:['brokenBlade','chainmail'],            rarity:'elite'},
+  ],
+  crypt:[
+    {id:'skeleton',  name:'Skeleton Warrior', icon:'💀',hp:35, maxHp:35, atk:[8,13], def:4, xp:30,  gold:[6,12],  loot:['boneShard','ironSword'],              rarity:'common'},
+    {id:'zombie',    name:'Plague Zombie',    icon:'🧟',hp:42, maxHp:42, atk:[9,14], def:3, xp:36,  gold:[5,9],   loot:['rottedFlesh','bandageKit'],           rarity:'common'},
+    {id:'wraith',    name:'Wraith',           icon:'👻',hp:30, maxHp:30, atk:[12,18],def:2, xp:45,  gold:[8,15],  loot:['ghostEssence','mpPotion'],            rarity:'rare'},
+    {id:'vampLord',  name:'Vampire Count',    icon:'🧛',hp:55, maxHp:55, atk:[14,20],def:5, xp:65,  gold:[14,22], loot:['bloodCrystal','vampCloak'],           rarity:'elite'},
+    {id:'lich',      name:'Lesser Lich',      icon:'🧙',hp:45, maxHp:45, atk:[15,22],def:6, xp:75,  gold:[15,24], loot:['lichStaff','lichRobe'],               rarity:'elite'},
+  ],
+  swamp:[
+    {id:'toadKing',  name:'Toad Behemoth',    icon:'🐸',hp:55, maxHp:55, atk:[10,15],def:5, xp:40,  gold:[7,12],  loot:['toxinSac','antidote'],                rarity:'common'},
+    {id:'swampWitch',name:'Swamp Witch',      icon:'🧹',hp:40, maxHp:40, atk:[13,19],def:3, xp:55,  gold:[10,16], loot:['cursedTome','mpPotion'],              rarity:'uncommon'},
+    {id:'hydra',     name:'Young Hydra',      icon:'🐍',hp:70, maxHp:70, atk:[14,20],def:6, xp:72,  gold:[12,20], loot:['hydraScale','hpPotion'],              rarity:'rare'},
+    {id:'plagueDoc', name:'Plague Doctor',    icon:'🎭',hp:50, maxHp:50, atk:[16,23],def:4, xp:88,  gold:[16,26], loot:['infectedLance','antidote','mpPotion'], rarity:'elite'},
+  ],
+  volcano:[
+    {id:'golem',     name:'Lava Golem',       icon:'🗿',hp:65, maxHp:65, atk:[13,19],def:9, xp:58,  gold:[11,18], loot:['emberShard','stoneFist'],             rarity:'common'},
+    {id:'fireImp',   name:'Fire Imp',         icon:'😈',hp:45, maxHp:45, atk:[16,23],def:4, xp:65,  gold:[12,19], loot:['emblemFlame','mpPotion'],             rarity:'uncommon'},
+    {id:'drake',     name:'Fire Drake',       icon:'🐉',hp:60, maxHp:60, atk:[17,25],def:7, xp:80,  gold:[16,24], loot:['dragonScale','flameSword'],           rarity:'rare'},
+    {id:'pyromancer',name:'Chaos Pyromancer', icon:'🔥',hp:55, maxHp:55, atk:[20,30],def:5, xp:95,  gold:[20,30], loot:['flameTome','hpPotion'],               rarity:'elite'},
+    {id:'salamander',name:'Magma Salamander', icon:'🦎',hp:80, maxHp:80, atk:[18,26],def:10,xp:100, gold:[18,28], loot:['magmaCore','emberShard'],             rarity:'elite'},
+  ],
+  glacier:[
+    {id:'yeti',      name:'Frost Yeti',       icon:'🦣',hp:75, maxHp:75, atk:[16,22],def:8, xp:75,  gold:[14,22], loot:['frostPelt','smallHpPotion'],          rarity:'common'},
+    {id:'iceWitch',  name:'Ice Witch',        icon:'🌬',hp:55, maxHp:55, atk:[20,28],def:5, xp:90,  gold:[16,24], loot:['glacialOrb','mpPotion'],              rarity:'uncommon'},
+    {id:'polarBear', name:'Dire Polar Bear',  icon:'🐻',hp:90, maxHp:90, atk:[18,25],def:10,xp:100, gold:[18,26], loot:['frostPelt','frostFang'],              rarity:'rare'},
+    {id:'frostGiant',name:'Frost Giant',      icon:'🏔',hp:110,maxHp:110,atk:[22,32],def:12,xp:130, gold:[24,36], loot:['giantClub','frostPlate'],            rarity:'elite'},
+  ],
+  abyss:[
+    {id:'deepOne',   name:'Deep One',         icon:'🦑',hp:80, maxHp:80, atk:[18,26],def:8, xp:85,  gold:[16,24], loot:['abyssalInk','hpPotion'],              rarity:'common'},
+    {id:'siren',     name:'Abyssal Siren',    icon:'🧜',hp:65, maxHp:65, atk:[22,32],def:5, xp:100, gold:[18,28], loot:['sirenScale','mpPotion'],              rarity:'uncommon'},
+    {id:'krakenArm', name:'Kraken Tendril',   icon:'🐙',hp:95, maxHp:95, atk:[20,30],def:11,xp:115, gold:[20,30], loot:['krakenSucker','abyssalInk'],          rarity:'rare'},
+    {id:'abyssLord', name:'Abyss Warden',     icon:'👁',hp:120,maxHp:120,atk:[25,36],def:13,xp:150, gold:[28,40], loot:['wardenSpear','abyssArmor'],           rarity:'elite'},
+  ],
+  shadowrealm:[
+    {id:'shadowBeast',name:'Shadow Beast',    icon:'🐈',hp:90, maxHp:90, atk:[22,32],def:9, xp:100, gold:[20,30], loot:['shadowEssence','hpPotion'],           rarity:'common'},
+    {id:'darkPaladin',name:'Dark Paladin',    icon:'🛡',hp:105,maxHp:105,atk:[24,35],def:15,xp:125, gold:[24,36], loot:['voidShield','mpPotion'],              rarity:'uncommon'},
+    {id:'nightmare',  name:'Living Nightmare',icon:'😱',hp:80, maxHp:80, atk:[28,40],def:7, xp:140, gold:[26,38], loot:['dreamShard','shadowEssence'],         rarity:'rare'},
+    {id:'darkWizard', name:'Void Sorcerer',   icon:'🧿',hp:95, maxHp:95, atk:[30,42],def:8, xp:165, gold:[30,45], loot:['voidStaff','darkTome'],              rarity:'elite'},
+  ],
+  celestial:[
+    {id:'corruptAngel',name:'Fallen Seraph',  icon:'👼',hp:110,maxHp:110,atk:[28,40],def:12,xp:130, gold:[26,38], loot:['seraphFeather','hpPotion'],           rarity:'uncommon'},
+    {id:'holyGolem',   name:'Divine Construct',icon:'🤖',hp:130,maxHp:130,atk:[25,36],def:18,xp:145, gold:[28,40], loot:['divineCog','elixir'],                rarity:'rare'},
+    {id:'arcAngel',    name:'Archangel Fallen',icon:'⚡',hp:120,maxHp:120,atk:[34,48],def:14,xp:180, gold:[35,50], loot:['angelSword','seraphArmor'],          rarity:'elite'},
+    {id:'divineWarden',name:'Spire Warden',   icon:'🔱',hp:150,maxHp:150,atk:[32,45],def:16,xp:200, gold:[40,60], loot:['spireShield','angelSword','elixir'],  rarity:'elite'},
+  ],
+  void:[
+    {id:'voidDragon', name:'Void Dragon',     icon:'🐲',hp:350,maxHp:350,atk:[32,48],def:18,xp:800, gold:[120,180],loot:['voidCrown','voidBlade','voidPlate','dragonScale'],rarity:'boss',phases:[
+      {threshold:.75,msg:'The Void Dragon\'s eyes blaze — Phase 2 begins!',atkBonus:6},
+      {threshold:.5, msg:'Reality cracks as the Dragon roars — Phase 3!',atkBonus:10,healOnPhase:40},
+      {threshold:.25,msg:'The Dragon unleashes its void shriek — Final Phase!',atkBonus:16},
+    ]},
+  ],
+};
+
+// ── SHOP & LOOT ────────────────────────────────────────────────────────────
+const ALL_ITEMS = {
+  // Consumables
+  smallHpPotion: {id:'smallHpPotion',name:'Small HP Potion',  desc:'Restore 30 HP',          cost:12,  type:'consumable',effect:{hp:30},          icon:'🧪',  sellVal:5},
+  hpPotion:      {id:'hpPotion',     name:'HP Potion',         desc:'Restore 70 HP',          cost:28,  type:'consumable',effect:{hp:70},          icon:'🍶',  sellVal:12},
+  greatHpPotion: {id:'greatHpPotion',name:'Greater HP Potion', desc:'Restore 150 HP',         cost:65,  type:'consumable',effect:{hp:150},         icon:'🧴',  sellVal:28},
+  mpPotion:      {id:'mpPotion',     name:'MP Potion',          desc:'Restore 40 MP',          cost:20,  type:'consumable',effect:{mp:40},          icon:'💧',  sellVal:8},
+  greatMpPotion: {id:'greatMpPotion',name:'Greater MP Potion',  desc:'Restore 80 MP',          cost:45,  type:'consumable',effect:{mp:80},          icon:'💦',  sellVal:18},
+  antidote:      {id:'antidote',     name:'Antidote',           desc:'Cure poison & burn',     cost:15,  type:'consumable',effect:{cureStatus:true}, icon:'💊',  sellVal:6},
+  bandageKit:    {id:'bandageKit',   name:'Bandage Kit',        desc:'Restore 20 HP',          cost:8,   type:'consumable',effect:{hp:20},          icon:'🩹',  sellVal:3},
+  elixir:        {id:'elixir',       name:'Elixir',             desc:'Restore 80 HP & 40 MP',  cost:65,  type:'consumable',effect:{hp:80,mp:40},    icon:'✨',  sellVal:28},
+  grandElixir:   {id:'grandElixir',  name:'Grand Elixir',       desc:'Restore 200 HP & 100 MP',cost:150, type:'consumable',effect:{hp:200,mp:100},  icon:'🌟',  sellVal:60},
+  xpScroll:      {id:'xpScroll',     name:'XP Scroll',          desc:'Gain 80 bonus XP',       cost:35,  type:'consumable',effect:{xp:80},          icon:'📜',  sellVal:14},
+  tonicStr:      {id:'tonicStr',     name:'Strength Tonic',     desc:'Temp +10 ATK (battle)',  cost:55,  type:'consumable',effect:{tempAtk:10},     icon:'💪',  sellVal:22},
+  tonicDef:      {id:'tonicDef',     name:'Iron Tonic',         desc:'Temp +8 DEF (battle)',   cost:50,  type:'consumable',effect:{tempDef:8},      icon:'🛡',  sellVal:20},
+  revive:        {id:'revive',       name:'Phoenix Down',       desc:'Auto-revive on death (1 use)',cost:120,type:'consumable',effect:{revive:true}, icon:'🪶',  sellVal:50},
+
+  // Weapons
+  ironDagger:    {id:'ironDagger',   name:'Iron Dagger',        desc:'+5 ATK',                 cost:0,   type:'weapon', effect:{atk:5},          icon:'🗡', sellVal:8},
+  ironSword:     {id:'ironSword',    name:'Iron Sword',         desc:'+10 ATK',                cost:50,  type:'weapon', effect:{atk:10},         icon:'⚔', sellVal:20},
+  silverBow:     {id:'silverBow',    name:'Silver Bow',         desc:'+13 ATK',                cost:0,   type:'weapon', effect:{atk:13},         icon:'🏹', sellVal:24},
+  steelSword:    {id:'steelSword',   name:'Steel Sword',        desc:'+20 ATK',                cost:120, type:'weapon', effect:{atk:20},         icon:'⚔', sellVal:48},
+  brokenBlade:   {id:'brokenBlade',  name:'Ruined Blade',       desc:'+8 ATK',                 cost:0,   type:'weapon', effect:{atk:8},          icon:'🗡', sellVal:12},
+  flameSword:    {id:'flameSword',   name:'Flamebrand',         desc:'+25 ATK',                cost:0,   type:'weapon', effect:{atk:25},         icon:'🔥', sellVal:60},
+  frostFang:     {id:'frostFang',    name:'Frostfang Blade',    desc:'+22 ATK, chance to slow', cost:0,  type:'weapon', effect:{atk:22},         icon:'❄', sellVal:55},
+  stoneFist:     {id:'stoneFist',    name:'Stone Fist',         desc:'+7 ATK, +4 DEF',         cost:0,   type:'weapon', effect:{atk:7,def:4},    icon:'🪨', sellVal:18},
+  giantClub:     {id:'giantClub',    name:'Giant\'s Club',      desc:'+30 ATK',                cost:0,   type:'weapon', effect:{atk:30},         icon:'🪵', sellVal:75},
+  wardenSpear:   {id:'wardenSpear',  name:'Warden\'s Spear',    desc:'+35 ATK',                cost:0,   type:'weapon', effect:{atk:35},         icon:'🔱', sellVal:90},
+  angelSword:    {id:'angelSword',   name:'Angel\'s Judgement', desc:'+42 ATK',                cost:0,   type:'weapon', effect:{atk:42},         icon:'⚡', sellVal:120},
+  voidBlade:     {id:'voidBlade',    name:'Void Blade',         desc:'+55 ATK, +5 magic',      cost:350, type:'weapon', effect:{atk:55,magic:5}, icon:'🌀', sellVal:150},
+  darkTome:      {id:'darkTome',     name:'Dark Tome',          desc:'+18 magic',              cost:0,   type:'offhand',effect:{magic:18},        icon:'📕', sellVal:55},
+  cursedTome:    {id:'cursedTome',   name:'Cursed Tome',        desc:'+10 magic',              cost:0,   type:'offhand',effect:{magic:10},        icon:'📗', sellVal:28},
+  flameTome:     {id:'flameTome',    name:'Flame Tome',         desc:'+8 magic',               cost:0,   type:'offhand',effect:{magic:8},         icon:'📘', sellVal:22},
+  voidStaff:     {id:'voidStaff',    name:'Void Staff',         desc:'+22 magic, +10 ATK',     cost:0,   type:'weapon', effect:{atk:10,magic:22}, icon:'🪄', sellVal:110},
+  lichStaff:     {id:'lichStaff',    name:'Lich\'s Staff',      desc:'+15 magic, +8 ATK',      cost:0,   type:'weapon', effect:{atk:8,magic:15},  icon:'🪄', sellVal:80},
+  glacialOrb:    {id:'glacialOrb',   name:'Glacial Orb',        desc:'+14 magic',              cost:0,   type:'offhand',effect:{magic:14},        icon:'🔮', sellVal:45},
+  infectedLance: {id:'infectedLance',name:'Infected Lance',     desc:'+18 ATK, poisons enemies',cost:0,  type:'weapon', effect:{atk:18},         icon:'🏴', sellVal:50},
+
+  // Armor
+  leatherArmor:  {id:'leatherArmor', name:'Leather Armor',      desc:'+6 DEF',                 cost:45,  type:'armor',  effect:{def:6},          icon:'🛡', sellVal:18},
+  barkShield:    {id:'barkShield',   name:'Bark Shield',        desc:'+5 DEF',                 cost:0,   type:'armor',  effect:{def:5},          icon:'🌿', sellVal:12},
+  vampCloak:     {id:'vampCloak',    name:'Vampire Cloak',      desc:'+8 DEF, steals 3 HP/hit', cost:0,  type:'armor',  effect:{def:8,lifeSteal:3},icon:'🧥',sellVal:35},
+  lichRobe:      {id:'lichRobe',     name:'Lich Robe',          desc:'+9 DEF, +6 magic',       cost:0,   type:'armor',  effect:{def:9,magic:6},  icon:'👘', sellVal:40},
+  chainmail:     {id:'chainmail',    name:'Chainmail',          desc:'+14 DEF',                cost:110, type:'armor',  effect:{def:14},         icon:'🛡', sellVal:45},
+  frostPlate:    {id:'frostPlate',   name:'Frostplate',         desc:'+20 DEF',                cost:0,   type:'armor',  effect:{def:20},         icon:'❄', sellVal:65},
+  abyssArmor:    {id:'abyssArmor',   name:'Abyss Mail',         desc:'+24 DEF',                cost:0,   type:'armor',  effect:{def:24},         icon:'🌊', sellVal:85},
+  seraphArmor:   {id:'seraphArmor',  name:'Seraph Plate',       desc:'+28 DEF, +10 maxHP',     cost:0,   type:'armor',  effect:{def:28,maxHp:10},icon:'👼', sellVal:110},
+  voidPlate:     {id:'voidPlate',    name:'Void Plate',         desc:'+35 DEF',                cost:320, type:'armor',  effect:{def:35},         icon:'🌀', sellVal:130},
+  voidShield:    {id:'voidShield',   name:'Void Shield',        desc:'+18 DEF',                cost:0,   type:'armor',  effect:{def:18},         icon:'🛡', sellVal:60},
+  spireShield:   {id:'spireShield',  name:'Spire Shield',       desc:'+22 DEF, +12 maxHP',     cost:0,   type:'armor',  effect:{def:22,maxHp:12},icon:'🔱', sellVal:95},
+  voidCrown:     {id:'voidCrown',    name:'Void Crown',         desc:'+20 DEF, +15 ATK',       cost:0,   type:'armor',  effect:{def:20,atk:15},  icon:'👑', sellVal:200},
+
+  // Materials (sellable)
+  wolfPelt:      {id:'wolfPelt',     name:'Wolf Pelt',          desc:'Material',               cost:0,   type:'material',sellVal:8,  icon:'🐾'},
+  boneShard:     {id:'boneShard',    name:'Bone Shard',         desc:'Material',               cost:0,   type:'material',sellVal:10, icon:'🦴'},
+  ghostEssence:  {id:'ghostEssence', name:'Ghost Essence',      desc:'Material',               cost:0,   type:'material',sellVal:15, icon:'💫'},
+  emberShard:    {id:'emberShard',   name:'Ember Shard',        desc:'Material',               cost:0,   type:'material',sellVal:18, icon:'🔶'},
+  dragonScale:   {id:'dragonScale',  name:'Dragon Scale',       desc:'Material',               cost:0,   type:'material',sellVal:40, icon:'🔷'},
+  runeShard:     {id:'runeShard',    name:'Rune Shard',         desc:'Material',               cost:0,   type:'material',sellVal:12, icon:'🔮'},
+  shadowEssence: {id:'shadowEssence',name:'Shadow Essence',     desc:'Material',               cost:0,   type:'material',sellVal:22, icon:'🌑'},
+  bloodCrystal:  {id:'bloodCrystal', name:'Blood Crystal',      desc:'Material',               cost:0,   type:'material',sellVal:30, icon:'💎'},
+  seraphFeather: {id:'seraphFeather',name:'Seraph Feather',     desc:'Material',               cost:0,   type:'material',sellVal:50, icon:'🪶'},
+  toxinSac:      {id:'toxinSac',     name:'Toxin Sac',          desc:'Material',               cost:0,   type:'material',sellVal:14, icon:'🧫'},
+  hydraScale:    {id:'hydraScale',   name:'Hydra Scale',        desc:'Material',               cost:0,   type:'material',sellVal:25, icon:'🐍'},
+  frostPelt:     {id:'frostPelt',    name:'Frost Pelt',         desc:'Material',               cost:0,   type:'material',sellVal:20, icon:'❄'},
+  abyssalInk:    {id:'abyssalInk',   name:'Abyssal Ink',        desc:'Material',               cost:0,   type:'material',sellVal:28, icon:'🦑'},
+  magmaCore:     {id:'magmaCore',    name:'Magma Core',         desc:'Material',               cost:0,   type:'material',sellVal:35, icon:'🔴'},
+  divineCog:     {id:'divineCog',    name:'Divine Cog',         desc:'Material',               cost:0,   type:'material',sellVal:45, icon:'⚙'},
+  dreamShard:    {id:'dreamShard',   name:'Dream Shard',        desc:'Material',               cost:0,   type:'material',sellVal:32, icon:'💜'},
+  rottedFlesh:   {id:'rottedFlesh',  name:'Rotted Flesh',       desc:'Material',               cost:0,   type:'material',sellVal:5,  icon:'🫀'},
+  sirenScale:    {id:'sirenScale',   name:'Siren Scale',        desc:'Material',               cost:0,   type:'material',sellVal:30, icon:'🌊'},
+  krakenSucker:  {id:'krakenSucker', name:'Kraken Sucker',      desc:'Material',               cost:0,   type:'material',sellVal:22, icon:'🐙'},
+  emblemFlame:   {id:'emblemFlame',  name:'Flame Emblem',       desc:'Material',               cost:0,   type:'material',sellVal:16, icon:'🔥'},
+  frostEssence:  {id:'frostEssence', name:'Frost Essence',      desc:'Material',               cost:0,   type:'material',sellVal:18, icon:'❄'},
+};
+
+const SHOP_ITEMS = [
+  'smallHpPotion','hpPotion','greatHpPotion','mpPotion','greatMpPotion',
+  'antidote','bandageKit','elixir','grandElixir','xpScroll',
+  'tonicStr','tonicDef','revive',
+  'ironSword','steelSword','voidBlade',
+  'leatherArmor','chainmail','voidPlate',
+  'flameTome','glacialOrb',
+].map(id => ALL_ITEMS[id]);
+
+// ── SKILLS ─────────────────────────────────────────────────────────────────
+const SKILLS = [
+  {id:'powerStrike', name:'Power Strike',  desc:'Deal 160% weapon damage',              mpCost:8,  type:'attack',  multiplier:1.6,                unlockLv:1},
+  {id:'flurry',      name:'Flurry',        desc:'3 rapid hits at 70% each',             mpCost:14, type:'multi',   hits:3,multiplier:.7,          unlockLv:2},
+  {id:'healSelf',    name:'Mend',          desc:'Recover 30 HP',                        mpCost:10, type:'heal',    hp:30,                         unlockLv:1},
+  {id:'fireball',    name:'Fireball',      desc:'Deal 50–80 magic damage',              mpCost:15, type:'magic',   dmgMin:50,dmgMax:80,           unlockLv:3},
+  {id:'shieldBash',  name:'Shield Bash',   desc:'Stun enemy, skip their next turn',     mpCost:14, type:'stun',                                   unlockLv:4},
+  {id:'rageBlow',    name:'Rage Blow',     desc:'Deal 220% damage, take 12 HP recoil',  mpCost:18, type:'attack',  multiplier:2.2,selfDmg:12,     unlockLv:5},
+  {id:'iceLance',    name:'Ice Lance',     desc:'Deal 70–110 magic damage',             mpCost:22, type:'magic',   dmgMin:70,dmgMax:110,          unlockLv:7},
+  {id:'bloodrite',   name:'Bloodrite',     desc:'Sacrifice 20 HP for +30 atk this turn',mpCost:0,  type:'attack',  multiplier:1.8,selfDmg:20,     unlockLv:6},
+  {id:'grandHeal',   name:'Grand Mend',    desc:'Recover 80 HP',                        mpCost:30, type:'heal',    hp:80,                         unlockLv:8},
+  {id:'voidBlast',   name:'Void Blast',    desc:'Deal 120–180 magic damage',            mpCost:40, type:'magic',   dmgMin:120,dmgMax:180,         unlockLv:12},
+  {id:'drainLife',   name:'Drain Life',    desc:'Deal 60% magic dmg, steal that as HP', mpCost:25, type:'drain',   multiplier:.6,                 unlockLv:9},
+  {id:'meteor',      name:'Meteor Strike', desc:'Deal 100–160 magic damage',            mpCost:50, type:'magic',   dmgMin:100,dmgMax:160,         unlockLv:15},
+];
+
+const XP_TABLE = [0,100,260,480,760,1120,1580,2160,2880,3760,4840,6160,7760,9680,11960,14640];
+
+function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+function clamp(v,mn,mx){return Math.max(mn,Math.min(mx,v));}
+
+let G = {};
+
+function initGame(){
+  G = {
+    tab:'combat',
+    zone:'forest',
+    player:{
+      name:'Hero',
+      lv:1,xp:0,nextXp:100,
+      hp:120,maxHp:120,
+      mp:70,maxMp:70,
+      baseAtk:10,bonusAtk:0,
+      baseDef:3,bonusDef:0,
+      magic:0,
+      gold:40,
+      equip:{weapon:null,armor:null,offhand:null},
+      status:null,
+      tempAtk:0,tempDef:0,
+      revive:false,
+      kills:0,
+    },
+    enemy:null,
+    inventory:[],
+    log:[],
+    inCombat:false,
+    victory:false,
+    dead:false,
+    bossDefeated:false,
+    enemyStunned:false,
+    achievements:[],
+    questKills:{forest:0,crypt:0,volcano:0},
+  };
+  addLog('Welcome to Aethermoor. Steel your blade — adventure awaits.','');
+  render();
+}
+
+function addLog(msg,cls){ G.log.unshift({msg,cls}); if(G.log.length>40)G.log.pop(); }
+
+function playerAtk(){ return G.player.baseAtk + G.player.bonusAtk + G.player.tempAtk; }
+function playerDef(){ return G.player.baseDef + G.player.bonusDef + G.player.tempDef; }
+
+function getItem(id){ return ALL_ITEMS[id] ? JSON.parse(JSON.stringify(ALL_ITEMS[id])) : null; }
+
+function spawnEnemy(){
+  const pool = ENEMY_TYPES[G.zone];
+  const base = pool[rand(0,pool.length-1)];
+  G.enemy = JSON.parse(JSON.stringify(base));
+  G.enemy.hp = G.enemy.maxHp;
+  G.enemy.phaseIdx = 0;
+  G.enemy.atkBonus = 0;
+  G.inCombat = true;
+  G.enemyStunned = false;
+  G.player.tempAtk = 0;
+  G.player.tempDef = 0;
+  addLog('A ' + G.enemy.name + ' emerges from the shadows!','log-boss');
+  render();
+}
+
+function checkPhases(){
+  if(!G.enemy.phases) return;
+  const pct = G.enemy.hp / G.enemy.maxHp;
+  while(G.enemy.phaseIdx < G.enemy.phases.length){
+    const ph = G.enemy.phases[G.enemy.phaseIdx];
+    if(pct <= ph.threshold){
+      addLog(ph.msg,'log-boss');
+      G.enemy.phaseIdx++;
+      G.enemy.atkBonus = (G.enemy.atkBonus||0) + ph.atkBonus;
+      if(ph.healOnPhase){
+        G.enemy.hp = clamp(G.enemy.hp + ph.healOnPhase, 0, G.enemy.maxHp);
+        addLog('The ' + G.enemy.name + ' regenerates ' + ph.healOnPhase + ' HP!','log-boss');
+      }
+    } else break;
+  }
+}
+
+function calcDamage(minA,maxA,def){
+  return Math.max(1, rand(minA,maxA) - def);
+}
+
+function doPlayerAttack(type, skillId){
+  if(!G.inCombat || G.dead) return;
+  const p = G.player;
+
+  if(type==='normal'){
+    const atk = playerAtk();
+    const dmg = calcDamage(Math.floor(atk*.75), Math.floor(atk*1.3), G.enemy.def);
+    G.enemy.hp -= dmg;
+    addLog('You strike ' + G.enemy.name + ' for ' + dmg + ' damage.','log-hit');
+    // Life steal from armor
+    if(p.equip.armor && p.equip.armor.effect.lifeSteal){
+      const ls = p.equip.armor.effect.lifeSteal;
+      p.hp = clamp(p.hp + ls, 0, p.maxHp);
+      addLog('Life steal: +' + ls + ' HP.','log-heal');
+    }
+  } else if(type==='skill'){
+    const sk = SKILLS.find(s=>s.id===skillId);
+    if(!sk || p.mp < sk.mpCost){ addLog('Not enough MP!','log-hit'); return; }
+    if(p.lv < sk.unlockLv){ addLog('Skill not yet unlocked.',''); return; }
+    p.mp -= sk.mpCost;
+
+    if(sk.type==='attack'){
+      const atk = Math.floor(playerAtk() * sk.multiplier);
+      const dmg = calcDamage(Math.floor(atk*.8), Math.floor(atk*1.25), G.enemy.def);
+      G.enemy.hp -= dmg;
+      if(sk.selfDmg){ p.hp = clamp(p.hp - sk.selfDmg, 0, p.maxHp); addLog('Recoil: -'+sk.selfDmg+' HP.','log-hit'); }
+      addLog(sk.name + ' deals ' + dmg + ' damage!','log-hit');
+    } else if(sk.type==='multi'){
+      let tot=0;
+      for(let i=0;i<sk.hits;i++){
+        const a = Math.floor(playerAtk() * sk.multiplier);
+        const d = calcDamage(Math.floor(a*.8), Math.floor(a*1.25), G.enemy.def);
+        G.enemy.hp -= d; tot += d;
+      }
+      addLog(sk.name + ': ' + sk.hits + ' hits for ' + tot + ' total!','log-hit');
+    } else if(sk.type==='heal'){
+      p.hp = clamp(p.hp + sk.hp, 0, p.maxHp);
+      addLog(sk.name + ': recovered ' + sk.hp + ' HP.','log-heal');
+    } else if(sk.type==='magic'){
+      const dmg = rand(sk.dmgMin + p.magic, sk.dmgMax + p.magic);
+      G.enemy.hp -= dmg;
+      addLog(sk.name + ' blasts for ' + dmg + ' magic damage!','log-hit');
+    } else if(sk.type==='stun'){
+      G.enemyStunned = true;
+      addLog(G.enemy.name + ' is stunned!','log-item');
+    } else if(sk.type==='drain'){
+      const atk = Math.floor((playerAtk() + p.magic) * sk.multiplier);
+      const dmg = calcDamage(Math.floor(atk*.8), Math.floor(atk*1.2), G.enemy.def);
+      G.enemy.hp -= dmg;
+      p.hp = clamp(p.hp + dmg, 0, p.maxHp);
+      addLog(sk.name + ': drained ' + dmg + ' HP from ' + G.enemy.name + '!','log-heal');
+    }
+  }
+
+  G.enemy.hp = Math.max(0, G.enemy.hp);
+  checkPhases();
+
+  if(G.enemy.hp <= 0){ enemyDied(); return; }
+
+  if(G.enemyStunned){
+    addLog(G.enemy.name + '\'s turn is skipped.','log-item');
+    G.enemyStunned = false;
+  } else {
+    enemyAttack();
+  }
+  render();
+}
+
+function enemyAttack(){
+  if(!G.enemy) return;
+  const atk0 = G.enemy.atk[0] + (G.enemy.atkBonus||0);
+  const atk1 = G.enemy.atk[1] + (G.enemy.atkBonus||0);
+  const dmg = calcDamage(atk0, atk1, playerDef());
+  G.player.hp = clamp(G.player.hp - dmg, 0, G.player.maxHp);
+  addLog(G.enemy.name + ' attacks for ' + dmg + ' damage.','log-hit');
+
+  // Status effects from enemies
+  if(G.player.status === 'poisoned'){
+    const pd = rand(5,10);
+    G.player.hp = clamp(G.player.hp - pd, 0, G.player.maxHp);
+    addLog('Poison burns for ' + pd + ' damage!','log-hit');
+  } else if(G.player.status === 'burning'){
+    const bd = rand(6,14);
+    G.player.hp = clamp(G.player.hp - bd, 0, G.player.maxHp);
+    addLog('Fire burns you for ' + bd + ' damage!','log-hit');
+  }
+
+  // Random status infliction
+  if(!G.player.status && rand(1,16)===1){
+    const zone = G.zone;
+    const newStatus = (zone==='swamp'||zone==='crypt') ? 'poisoned' : (zone==='volcano') ? 'burning' : (rand(1,2)===1?'poisoned':'burning');
+    G.player.status = newStatus;
+    addLog('You are ' + newStatus + '!','log-hit');
+  }
+
+  if(G.player.hp <= 0){
+    if(G.player.revive){
+      G.player.revive = false;
+      G.player.hp = Math.floor(G.player.maxHp * 0.3);
+      addLog('Phoenix Down activates! You rise with ' + G.player.hp + ' HP!','log-heal');
+    } else {
+      G.dead = true;
+      G.inCombat = false;
+      addLog('You have fallen... The darkness claims another soul.','log-hit');
+    }
+  }
+}
+
+function enemyDied(){
+  const xp = G.enemy.xp;
+  const gold = rand(G.enemy.gold[0], G.enemy.gold[1]);
+  G.player.xp += xp;
+  G.player.gold += gold;
+  G.player.kills++;
+  addLog(G.enemy.name + ' slain! +' + xp + ' XP, +' + gold + ' Gold.','log-xp');
+
+  // Loot
+  if(Math.random() < 0.55){
+    const lootId = G.enemy.loot[rand(0, G.enemy.loot.length-1)];
+    if(ALL_ITEMS[lootId]){
+      G.inventory.push(getItem(lootId));
+      addLog('Loot: ' + ALL_ITEMS[lootId].icon + ' ' + ALL_ITEMS[lootId].name,'log-item');
+    }
+  }
+
+  // Boss check
+  if(G.enemy.id === 'voidDragon'){ G.bossDefeated = true; G.victory = true; }
+
+  // Clear temp buffs
+  G.player.tempAtk = 0;
+  G.player.tempDef = 0;
+  G.inCombat = false;
+  G.enemy = null;
+
+  checkLevelUp();
+  checkAchievements();
+  render();
+}
+
+function checkLevelUp(){
+  while(G.player.xp >= G.player.nextXp){
+    G.player.lv++;
+    G.player.nextXp = XP_TABLE[G.player.lv] || G.player.nextXp + 1500;
+    G.player.maxHp += 18;
+    G.player.hp = clamp(G.player.hp + 25, 0, G.player.maxHp);
+    G.player.maxMp += 10;
+    G.player.mp = clamp(G.player.mp + 12, 0, G.player.maxMp);
+    G.player.baseAtk += 4;
+    G.player.baseDef += 2;
+    addLog('LEVEL UP! You are now Level ' + G.player.lv + '!','log-lvl');
+  }
+}
+
+function checkAchievements(){
+  const ach = G.achievements;
+  const p = G.player;
+  const checks = [
+    {id:'first_blood', label:'First Blood', cond: p.kills >= 1},
+    {id:'warrior',     label:'Warrior',     cond: p.kills >= 10},
+    {id:'slayer',      label:'Slayer',       cond: p.kills >= 50},
+    {id:'lv5',         label:'Lvl 5',        cond: p.lv >= 5},
+    {id:'lv10',        label:'Lvl 10',       cond: p.lv >= 10},
+    {id:'rich',        label:'Wealthy',      cond: p.gold >= 500},
+    {id:'boss',        label:'Void Slayer',  cond: G.bossDefeated},
+  ];
+  checks.forEach(c => { if(c.cond && !ach.includes(c.id)){ ach.push(c.id); addLog('Achievement: ' + c.label + '!','log-lvl'); } });
+}
+
+function buyItem(itemId){
+  const item = SHOP_ITEMS.find(i=>i.id===itemId);
+  if(!item || G.player.gold < item.cost){ addLog('Not enough gold!','log-hit'); render(); return; }
+  G.player.gold -= item.cost;
+  G.inventory.push(JSON.parse(JSON.stringify(item)));
+  addLog('Purchased ' + item.icon + ' ' + item.name + ' for ' + item.cost + ' gold.','log-gold');
+  render();
+}
+
+function useItem(idx){
+  const item = G.inventory[idx];
+  if(!item) return;
+  if(item.type==='consumable'){
+    const e = item.effect;
+    if(e.hp){ G.player.hp = clamp(G.player.hp + e.hp, 0, G.player.maxHp); addLog(item.name + ': +' + e.hp + ' HP.','log-heal'); }
+    if(e.mp){ G.player.mp = clamp(G.player.mp + e.mp, 0, G.player.maxMp); addLog(item.name + ': +' + e.mp + ' MP.','log-heal'); }
+    if(e.xp){ G.player.xp += e.xp; addLog('+' + e.xp + ' XP from ' + item.name + '.','log-xp'); checkLevelUp(); }
+    if(e.cureStatus && G.player.status){ addLog(G.player.status + ' cured!','log-heal'); G.player.status = null; }
+    if(e.tempAtk){ G.player.tempAtk += e.tempAtk; addLog(item.name + ': +' + e.tempAtk + ' ATK this battle.','log-heal'); }
+    if(e.tempDef){ G.player.tempDef += e.tempDef; addLog(item.name + ': +' + e.tempDef + ' DEF this battle.','log-heal'); }
+    if(e.revive){ G.player.revive = true; addLog('Phoenix Down is ready — you will survive one fatal blow.','log-heal'); }
+    G.inventory.splice(idx,1);
+  } else if(['weapon','armor','offhand'].includes(item.type)){
+    const slot = item.type;
+    if(G.player.equip[slot]){
+      const old = G.player.equip[slot];
+      if(old.effect.atk)    G.player.bonusAtk -= old.effect.atk;
+      if(old.effect.def)    G.player.bonusDef -= old.effect.def;
+      if(old.effect.magic)  G.player.magic -= old.effect.magic;
+      if(old.effect.maxHp){ G.player.maxHp -= old.effect.maxHp; G.player.hp = clamp(G.player.hp, 0, G.player.maxHp); }
+      G.inventory.push(old);
+    }
+    G.player.equip[slot] = item;
+    if(item.effect.atk)   G.player.bonusAtk += item.effect.atk;
+    if(item.effect.def)   G.player.bonusDef += item.effect.def;
+    if(item.effect.magic) G.player.magic += item.effect.magic;
+    if(item.effect.maxHp){ G.player.maxHp += item.effect.maxHp; }
+    G.inventory.splice(idx,1);
+    addLog('Equipped ' + item.icon + ' ' + item.name + '.','log-item');
+  } else if(item.type==='material'){
+    G.player.gold += item.sellVal || 0;
+    addLog('Sold ' + item.name + ' for ' + item.sellVal + ' gold.','log-gold');
+    G.inventory.splice(idx,1);
+  }
+  render();
+}
+
+function flee(){
+  if(rand(1,3)===1){
+    addLog('Failed to flee!','log-hit');
+    enemyAttack();
+    if(G.dead) render();
+    else render();
+  } else {
+    G.inCombat = false;
+    G.enemy = null;
+    G.player.tempAtk = 0; G.player.tempDef = 0;
+    addLog('You retreated from battle.','');
+    render();
+  }
+}
+
+function rest(){
+  if(G.inCombat){ addLog('Cannot rest during combat!','log-hit'); render(); return; }
+  const hpG = Math.floor(G.player.maxHp * .35);
+  const mpG = Math.floor(G.player.maxMp * .35);
+  G.player.hp = clamp(G.player.hp + hpG, 0, G.player.maxHp);
+  G.player.mp = clamp(G.player.mp + mpG, 0, G.player.maxMp);
+  if(G.player.status){ G.player.status = null; addLog('Rest clears your status ailment.','log-heal'); }
+  addLog('You rest. +' + hpG + ' HP, +' + mpG + ' MP.','log-heal');
+  render();
+}
+
+// ── RENDER ─────────────────────────────────────────────────────────────────
+function render(){
+  if(G.victory){ R.innerHTML = renderVictory(); return; }
+  if(G.dead){ R.innerHTML = renderDead(); return; }
+  R.innerHTML = renderHUD() + renderStatusBar() + renderTabs() + renderMainContent() + renderLog();
+}
+
+function renderHUD(){
+  const p = G.player;
+  const xpPrev = XP_TABLE[p.lv-1] || 0;
+  const xpNext = p.nextXp;
+  const xpRange = xpNext - xpPrev;
+  const xpCurr  = p.xp - xpPrev;
+  const hpPct = Math.round(p.hp/p.maxHp*100);
+  const mpPct = Math.round(p.mp/p.maxMp*100);
+  const xpPct = Math.min(100,Math.round(xpCurr/xpRange*100));
+  return `<div class="hud">
+    <div>
+      <div class="stat-label">Health</div>
+      <div class="stat-val" style="color:var(--color-hp)">${p.hp} / ${p.maxHp}</div>
+      <div class="bar-wrap"><div class="bar bar-hp" style="width:${hpPct}%"></div></div>
+    </div>
+    <div>
+      <div class="stat-label">Mana</div>
+      <div class="stat-val" style="color:var(--color-mp)">${p.mp} / ${p.maxMp}</div>
+      <div class="bar-wrap"><div class="bar bar-mp" style="width:${mpPct}%"></div></div>
+    </div>
+    <div>
+      <div class="stat-label">Level ${p.lv} — XP</div>
+      <div class="stat-val" style="color:var(--color-xp)">${p.xp} / ${xpNext}</div>
+      <div class="bar-wrap"><div class="bar bar-xp" style="width:${xpPct}%"></div></div>
+    </div>
+    <div>
+      <div class="stat-label">Wealth</div>
+      <div class="stat-val" style="color:var(--color-gold)">${p.gold} <small style="font-size:11px;color:var(--color-text-muted)">GP</small></div>
+      <div style="font-size:12px;color:var(--color-text-muted);margin-top:5px">
+        ⚔ ATK ${playerAtk()} &nbsp;|&nbsp; 🛡 DEF ${playerDef()} &nbsp;|&nbsp; ✨ MAG ${p.magic}
+        ${p.revive ? '&nbsp;|&nbsp;<span style="color:var(--color-primary)">🪶 Ready</span>' : ''}
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderStatusBar(){
+  const p = G.player;
+  if(!p.status) return '';
+  const icons = {poisoned:'☠', burning:'🔥'};
+  return `<div class="status-bar">${icons[p.status]||'⚠'} <strong>${p.status.toUpperCase()}</strong> — Use Antidote or Rest to cure.</div>`;
+}
+
+function renderTabs(){
+  const tabs = ['combat','skills','inventory','shop','journal'];
+  return `<div class="tab-row">${tabs.map(t=>`<button class="tab ${G.tab===t?'active':''}" onclick="G.tab='${t}';render()">${t.toUpperCase()}</button>`).join('')}</div>`;
+}
+
+function renderMainContent(){
+  if(G.tab==='combat')    return renderCombat();
+  if(G.tab==='skills')    return renderSkills();
+  if(G.tab==='inventory') return renderInventory();
+  if(G.tab==='shop')      return renderShop();
+  if(G.tab==='journal')   return renderJournal();
+  return '';
+}
+
+function renderCombat(){
+  const zone = ZONES.find(z=>z.id===G.zone);
+  let out = `<div class="panel"><div class="panel-title">Zones</div>
+    <div class="zone-row">
+      ${ZONES.map(z=>`
+        <button class="zone-btn ${G.zone===z.id?'active':''} ${G.player.lv<z.minLv?'disabled':''}"
+          onclick="if(!G.inCombat&&${G.player.lv}>=z.minLv){G.zone='${z.id}';render();}"
+          ${G.inCombat||G.player.lv<z.minLv?'disabled':''}>
+          <div class="zone-name">${z.icon} ${z.name}</div>
+          <div class="zone-desc">${z.desc}</div>
+          ${G.player.lv < z.minLv ? `<div class="zone-req">Req. Lv ${z.minLv}</div>` : ''}
+          ${z.boss ? '<div style="font-size:10px;color:var(--color-hp);margin-top:3px">⚠ Boss Area</div>' : ''}
+        </button>`).join('')}
+    </div>
+  </div>`;
+
+  if(G.inCombat && G.enemy){
+    const e = G.enemy;
+    const ehpPct = Math.round(Math.max(0,e.hp)/e.maxHp*100);
+    out += `<div class="panel"><div class="panel-title">Battle — ${zone.icon} ${zone.name}</div>
+      <div class="enemy-card">
+        <div class="enemy-icon">${e.icon}</div>
+        <div style="flex:1">
+          <div class="enemy-name">${e.name}<span class="tag tag-${e.rarity}">${e.rarity}</span></div>
+          <div class="enemy-stats">HP: ${Math.max(0,e.hp)} / ${e.maxHp} &nbsp;|&nbsp; ATK: ${e.atk[0]}–${e.atk[1]} &nbsp;|&nbsp; DEF: ${e.def}</div>
+          <div class="bar-wrap" style="margin-top:6px;height:8px"><div class="bar bar-enemy-hp" style="width:${ehpPct}%"></div></div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-danger" onclick="doPlayerAttack('normal')">⚔ Attack</button>
+        <button onclick="G.tab='skills';render()">✨ Skills</button>
+        <button onclick="G.tab='inventory';render()">🎒 Items</button>
+        <button onclick="flee()">💨 Flee</button>
+      </div>
+    </div>`;
+  } else {
+    const eq = G.player.equip;
+    out += `<div class="panel">
+      <div class="equip-row">
+        <div class="equip-slot"><div class="equip-slot-label">Weapon</div><div class="equip-slot-val">${eq.weapon ? eq.weapon.icon+' '+eq.weapon.name : '— None'}</div></div>
+        <div class="equip-slot"><div class="equip-slot-label">Armor</div><div class="equip-slot-val">${eq.armor ? eq.armor.icon+' '+eq.armor.name : '— None'}</div></div>
+        <div class="equip-slot"><div class="equip-slot-label">Offhand</div><div class="equip-slot-val">${eq.offhand ? eq.offhand.icon+' '+eq.offhand.name : '— None'}</div></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-danger" onclick="spawnEnemy()">⚔ Seek Battle</button>
+        <button class="btn-success" onclick="rest()">🏕 Rest (+35% HP/MP)</button>
+      </div>
+      <div style="font-size:12px;color:var(--color-text-muted);margin-top:10px;font-style:italic">
+        Kills: ${G.player.kills} &nbsp;|&nbsp; Current zone: ${zone ? zone.icon+' '+zone.name : '—'}
+      </div>
+    </div>`;
+  }
+  return out;
+}
+
+function renderSkills(){
+  const p = G.player;
+  return `<div class="panel">
+    <div class="panel-title">Skills — ${p.mp}/${p.maxMp} MP Available</div>
+    <div class="skill-grid">
+      ${SKILLS.map(sk => {
+        const locked = p.lv < sk.unlockLv;
+        const noMp = p.mp < sk.mpCost;
+        const usable = !locked && G.inCombat || (!locked && (sk.type==='heal'||sk.type==='drain'));
+        return `<div class="skill-card" style="${locked ? 'opacity:0.4' : ''}">
+          <div class="skill-name">${sk.name} ${locked?`<span style="font-size:10px;color:var(--color-text-muted)">(Lv${sk.unlockLv})</span>`:''}</div>
+          <div class="skill-desc">${sk.desc}</div>
+          <div class="skill-cost">${sk.mpCost > 0 ? sk.mpCost+' MP' : 'HP Cost'}</div>
+          <button class="btn-sm" onclick="doPlayerAttack('skill','${sk.id}')" style="margin-top:8px"
+            ${locked || (!G.inCombat && sk.type!=='heal' && sk.type!=='drain') ? 'disabled' : ''}>
+            ${locked ? 'Locked' : (G.inCombat || sk.type==='heal' || sk.type==='drain') ? 'Use' : 'Combat Only'}
+          </button>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+
+function renderInventory(){
+  const eq = G.player.equip;
+  return `<div class="panel">
+    <div class="panel-title">Equipment</div>
+    <div class="equip-row">
+      <div class="equip-slot"><div class="equip-slot-label">Weapon</div><div class="equip-slot-val">${eq.weapon ? eq.weapon.icon+' '+eq.weapon.name : '— None'}</div></div>
+      <div class="equip-slot"><div class="equip-slot-label">Armor</div><div class="equip-slot-val">${eq.armor ? eq.armor.icon+' '+eq.armor.name : '— None'}</div></div>
+      <div class="equip-slot"><div class="equip-slot-label">Offhand</div><div class="equip-slot-val">${eq.offhand ? eq.offhand.icon+' '+eq.offhand.name : '— None'}</div></div>
+    </div>
+    <div class="panel-title">Bag (${G.inventory.length} items)</div>
+    ${G.inventory.length===0 ? '<div style="color:var(--color-text-muted);font-size:13px;font-style:italic">No items. Defeat enemies or visit the shop.</div>' : ''}
+    <div class="inv-grid">
+      ${G.inventory.map((item,i)=>`<div class="inv-item">
+        <div class="item-name">${item.icon||''} ${item.name}</div>
+        <div class="item-desc">${item.desc}</div>
+        ${item.type==='material' ? `<div style="font-size:12px;color:var(--color-gold)">Sell: ${item.sellVal}g</div>` : ''}
+        <button class="btn-sm btn-gold" onclick="useItem(${i})" style="margin-top:8px">
+          ${item.type==='consumable'?'Use':item.type==='material'?'Sell':'Equip'}
+        </button>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function renderShop(){
+  return `<div class="panel">
+    <div class="panel-title">Merchant's Emporium — ${G.player.gold} GP Available</div>
+    <div class="shop-grid">
+      ${SHOP_ITEMS.map(item=>`<div class="shop-item" onclick="buyItem('${item.id}')">
+        <div class="item-name">${item.icon} ${item.name}</div>
+        <div class="item-desc">${item.desc}</div>
+        <div class="item-cost">${item.cost}g ${G.player.gold<item.cost?'<span style="color:var(--color-hp);font-size:11px">— insufficient</span>':''}</div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function renderJournal(){
+  const ach = G.achievements;
+  const ALL_ACH = [
+    {id:'first_blood',label:'First Blood',     desc:'Defeat your first enemy'},
+    {id:'warrior',    label:'Warrior',         desc:'Defeat 10 enemies'},
+    {id:'slayer',     label:'Slayer',           desc:'Defeat 50 enemies'},
+    {id:'lv5',        label:'Veteran',          desc:'Reach Level 5'},
+    {id:'lv10',       label:'Champion',         desc:'Reach Level 10'},
+    {id:'rich',       label:'Wealthy',          desc:'Accumulate 500 gold'},
+    {id:'boss',       label:'Void Slayer',      desc:'Defeat the Void Dragon'},
+  ];
+  return `<div class="panel">
+    <div class="panel-title">Hero Journal</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px">
+      <div style="background:var(--bg-card);border:var(--border);border-radius:var(--radius);padding:12px">
+        <div class="stat-label">Hero</div>
+        <div style="font-family:var(--font-display);font-size:14px;color:var(--color-text-bright);margin-top:4px">${G.player.name}</div>
+        <div style="font-size:13px;color:var(--color-text-muted);margin-top:6px">Level ${G.player.lv} Adventurer</div>
+        <div style="font-size:13px;color:var(--color-text-muted)">Kills: ${G.player.kills}</div>
+        <div style="font-size:13px;color:var(--color-text-muted)">Gold Earned: ${G.player.gold} GP</div>
+      </div>
+      <div style="background:var(--bg-card);border:var(--border);border-radius:var(--radius);padding:12px">
+        <div class="stat-label">Stats</div>
+        <div style="font-size:13px;color:var(--color-text-muted);margin-top:4px">ATK ${playerAtk()} (base ${G.player.baseAtk} + bonus ${G.player.bonusAtk})</div>
+        <div style="font-size:13px;color:var(--color-text-muted)">DEF ${playerDef()} (base ${G.player.baseDef} + bonus ${G.player.bonusDef})</div>
+        <div style="font-size:13px;color:var(--color-text-muted)">Magic ${G.player.magic}</div>
+        <div style="font-size:13px;color:var(--color-text-muted)">Max HP ${G.player.maxHp} | Max MP ${G.player.maxMp}</div>
+      </div>
+    </div>
+    <div class="panel-title">Achievements</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">
+      ${ALL_ACH.map(a=>`<div title="${a.desc}" style="display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:4px;border:1px solid;font-size:12px;${ach.includes(a.id)?'background:rgba(201,162,39,0.1);border-color:rgba(201,162,39,0.35);color:var(--color-gold)':'background:var(--bg-card);border-color:#222230;color:var(--color-text-muted);opacity:0.5'}">
+        ${ach.includes(a.id)?'✓':' '} ${a.label}
+      </div>`).join('')}
+    </div>
+    <div style="margin-top:20px">
+      <div class="panel-title">Zone Unlock Progress</div>
+      ${ZONES.map(z=>`<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;font-size:13px">
+        <span style="color:${G.player.lv>=z.minLv?'var(--color-primary)':'var(--color-text-muted)'}">${z.icon}</span>
+        <span style="color:${G.player.lv>=z.minLv?'var(--color-text-bright)':'var(--color-text-muted)'}">${z.name}</span>
+        <span style="margin-left:auto;color:var(--color-text-muted);font-size:11px">${G.player.lv>=z.minLv?'✓ Unlocked':'Req. Lv '+z.minLv}</span>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function renderLog(){
+  return `<div class="panel" style="padding-top:10px">
+    <div class="panel-title">Battle Log</div>
+    <div class="log">${G.log.map(l=>`<div class="log-line ${l.cls||''}">${l.msg}</div>`).join('')}</div>
+  </div>`;
+}
+
+function renderDead(){
+  return `<div class="screen-overlay dead">
+    <h2>⚰ You Have Fallen</h2>
+    <p>The darkness has claimed you. Your legend echoes in the halls of Aethermoor, a tale of both glory and tragedy.</p>
+    <p style="color:var(--color-text-muted);font-size:13px">Level ${G.player.lv} &nbsp;|&nbsp; ${G.player.xp} XP &nbsp;|&nbsp; ${G.player.kills} kills</p>
+    <button class="btn-gold" onclick="initGame()" style="margin-top:10px">Begin Again</button>
+  </div>`;
+}
+
+function renderVictory(){
+  return `<div class="screen-overlay victory">
+    <h2>✨ Victory!</h2>
+    <p>The Void Dragon crumbles into shadow and ash. You have saved Aethermoor from eternal darkness. Your name will be sung for ages to come.</p>
+    <p style="color:var(--color-text-muted);font-size:13px">Level ${G.player.lv} &nbsp;|&nbsp; ${G.player.xp} XP &nbsp;|&nbsp; ${G.player.gold} GP &nbsp;|&nbsp; ${G.player.kills} kills</p>
+    <button class="btn-gold" onclick="initGame()" style="margin-top:10px">Play Again</button>
+  </div>`;
+}
+
+initGame();
+</script>
+</body>
+</html>
