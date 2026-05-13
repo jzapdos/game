@@ -1025,9 +1025,9 @@ function renderCombat(){
   let out = `<div class="panel"><div class="panel-title">Zones</div>
     <div class="zone-row">
       ${ZONES.map(z=>`
-        <button class="zone-btn ${G.zone===z.id?'active':''} ${G.player.lv<z.minLv?'disabled':''}"
-          onclick="if(!G.inCombat&&${G.player.lv}>=z.minLv){G.zone='${z.id}';render();}"
-          ${G.inCombat||G.player.lv<z.minLv?'disabled':''}>
+        <button class="zone-btn ${G.zone===z.id?'active':''}"
+        onclick="if(!G.inCombat && G.player.lv >= ${z.minLv}){ G.zone='${z.id}'; render(); }"
+         ${G.inCombat || G.player.lv < z.minLv ? 'disabled' : ''}>
           <div class="zone-name">${z.icon} ${z.name}</div>
           <div class="zone-desc">${z.desc}</div>
           ${G.player.lv < z.minLv ? `<div class="zone-req">Req. Lv ${z.minLv}</div>` : ''}
